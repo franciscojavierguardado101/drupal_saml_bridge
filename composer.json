@@ -1,0 +1,24 @@
+{
+  "name": "drupal/drupal_saml_bridge",
+  "type": "drupal-module",
+  "description": "Enterprise-grade SAML 2.0 authentication for Drupal 11 with multi-IdP support, JIT provisioning, and advanced security features.",
+  "keywords": ["Drupal", "SAML", "SSO", "Authentication", "Security"],
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://www.drupal.org/project/drupal_saml_bridge",
+  "minimum-stability": "dev",
+  "support": {
+    "issues": "https://www.drupal.org/project/issues/drupal_saml_bridge",
+    "source": "https://git.drupalcode.org/project/drupal_saml_bridge"
+  },
+  "require": {
+    "php": ">=8.1",
+    "drupal/core": "^11",
+    "drupal/externalauth": "^2.0"
+  },
+  "require-dev": {
+    "drupal/core-dev": "^11"
+  },
+  "suggest": {
+    "drupal/key": "For enhanced security in certificate storage"
+  }
+}

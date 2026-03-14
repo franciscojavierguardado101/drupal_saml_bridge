@@ -1,0 +1,46 @@
+services:
+  drupal_saml_bridge.saml_service:
+    class: Drupal\drupal_saml_bridge\Service\SamlService
+    arguments: ['@config.factory', '@logger.factory', '@entity_type.manager', '@event_dispatcher']
+
+  drupal_saml_bridge.metadata_generator:
+    class: Drupal\drupal_saml_bridge\Service\MetadataGenerator
+    arguments: ['@config.factory', '@url_generator']
+
+  drupal_saml_bridge.response_validator:
+    class: Drupal\drupal_saml_bridge\Service\ResponseValidator
+    arguments: ['@config.factory', '@logger.factory', '@datetime.time']
+
+  drupal_saml_bridge.user_provisioner:
+    class: Drupal\drupal_saml_bridge\Service\UserProvisioner
+    arguments: ['@entity_type.manager', '@config.factory', '@logger.factory', '@externalauth.externalauth']
+
+  drupal_saml_bridge.attribute_mapper:
+    class: Drupal\drupal_saml_bridge\Service\AttributeMapper
+    arguments: ['@config.factory', '@entity_type.manager', '@logger.factory']
+
+  drupal_saml_bridge.session_manager:
+    class: Drupal\drupal_saml_bridge\Service\SessionManager
+    arguments: ['@session', '@config.factory', '@logger.factory']
+
+  drupal_saml_bridge.certificate_manager:
+    class: Drupal\drupal_saml_bridge\Service\CertificateManager
+    arguments: ['@config.factory', '@file_system', '@logger.factory']
+
+  drupal_saml_bridge.idp_manager:
+    class: Drupal\drupal_saml_bridge\Service\IdpManager
+    arguments: ['@config.factory', '@entity_type.manager']
+
+  drupal_saml_bridge.authn_request_builder:
+    class: Drupal\drupal_saml_bridge\Service\AuthnRequestBuilder
+    arguments: ['@config.factory', '@drupal_saml_bridge.certificate_manager', '@url_generator']
+
+  drupal_saml_bridge.logout_request_builder:
+    class: Drupal\drupal_saml_bridge\Service\LogoutRequestBuilder
+    arguments: ['@config.factory', '@drupal_saml_bridge.certificate_manager', '@url_generator']
+
+  drupal_saml_bridge.event_subscriber:
+    class: Drupal\drupal_saml_bridge\EventSubscriber\SamlEventSubscriber
+    arguments: ['@logger.factory']
+    tags:
+      - { name: event_subscriber }

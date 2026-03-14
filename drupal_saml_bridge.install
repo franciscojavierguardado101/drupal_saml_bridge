@@ -1,0 +1,104 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for Drupal SAML Bridge module.
+ */
+
+/**
+ * Implements hook_install().
+ */
+function drupal_saml_bridge_install() {
+  \Drupal::messenger()->addStatus(t('Drupal SAML Bridge has been installed. Configure it at Configuration → People → SAML Configuration.'));
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function drupal_saml_bridge_uninstall() {
+  // Clean up all module configuration.
+  $config_factory = \Drupal::configFactory();
+  
+  // Delete main settings.
+  $config_factory->getEditable('drupal_saml_bridge.settings')->delete();
+  
+  // Delete attribute mapping.
+  $config_factory->getEditable('drupal_saml_bridge.attribute_mapping')->delete();
+  
+  // Delete all IdP configurations.
+  $idp_configs = $config_factory->listAll('drupal_saml_bridge.idp.');
+  foreach ($idp_configs as $config_name) {
+    $config_factory->getEditable($config_name)->delete();
+  }
+
+  \Drupal::messenger()->addStatus(t('Drupal SAML Bridge has been uninstalled and all configuration removed.'));
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function drupal_saml_bridge_requirements($phase) {
+  $requirements = [];
+
+  if ($phase == 'runtime') {
+    // Check for OpenSSL extension.
+    $requirements['drupal_saml_bridge_openssl'] = [
+      'title' => t('SAML Bridge: OpenSSL'),
+      'value' => extension_loaded('openssl') ? t('Enabled') : t('Not available'),
+      'severity' => extension_loaded('openssl') ? REQUIREMENT_OK : REQUIREMENT_ERROR,
+      'description' => extension_loaded('openssl') 
+        ? t('OpenSSL extension is available for certificate operations.')
+        : t('OpenSSL extension is required for SAML certificate operations.'),
+    ];
+
+    // Check for DOM extension.
+    $requirements['drupal_saml_bridge_dom'] = [
+      'title' => t('SAML Bridge: DOM XML'),
+      'value' => extension_loaded('dom') ? t('Enabled') : t('Not available'),
+      'severity' => extension_loaded('dom') ? REQUIREMENT_OK : REQUIREMENT_ERROR,
+      'description' => extension_loaded('dom')
+        ? t('DOM extension is available for XML processing.')
+        : t('DOM extension is required for SAML XML processing.'),
+    ];
+
+    // Check for externalauth module.
+    $module_handler = \Drupal::moduleHandler();
+    $requirements['drupal_saml_bridge_externalauth'] = [
+      'title' => t('SAML Bridge: External Authentication'),
+      'value' => $module_handler->moduleExists('externalauth') ? t('Installed') : t('Not installed'),
+      'severity' => $module_handler->moduleExists('externalauth') ? REQUIREMENT_OK : REQUIREMENT_WARNING,
+      'description' => $module_handler->moduleExists('externalauth')
+        ? t('External Authentication module is installed.')
+        : t('Install the External Authentication module for better user management: composer require drupal/externalauth'),
+    ];
+
+    // Check SP certificate configuration.
+    $config = \Drupal::config('drupal_saml_bridge.settings');
+    $has_cert = !empty($config->get('sp_certificate'));
+    $has_key = !empty($config->get('sp_private_key'));
+
+    $requirements['drupal_saml_bridge_certificates'] = [
+      'title' => t('SAML Bridge: SP Certificates'),
+      'value' => ($has_cert && $has_key) ? t('Configured') : t('Not configured'),
+      'severity' => ($has_cert && $has_key) ? REQUIREMENT_OK : REQUIREMENT_WARNING,
+      'description' => ($has_cert && $has_key)
+        ? t('Service Provider certificates are configured.')
+        : t('Configure SP certificates at Configuration → People → SAML Configuration.'),
+    ];
+
+    // Check IdP configuration.
+    $idp_configs = \Drupal::configFactory()->listAll('drupal_saml_bridge.idp.');
+    $idp_count = count($idp_configs);
+
+    $requirements['drupal_saml_bridge_idps'] = [
+      'title' => t('SAML Bridge: Identity Providers'),
+      'value' => t('@count configured', ['@count' => $idp_count]),
+      'severity' => $idp_count > 0 ? REQUIREMENT_OK : REQUIREMENT_WARNING,
+      'description' => $idp_count > 0
+        ? t('Identity Providers are configured.')
+        : t('Add at least one Identity Provider to enable SAML authentication.'),
+    ];
+  }
+
+  return $requirements;
+}

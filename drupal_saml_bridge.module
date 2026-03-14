@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @file
+ * Main module file for Drupal SAML Bridge.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_help().
+ */
+function drupal_saml_bridge_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.drupal_saml_bridge':
+      $output = '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('The Drupal SAML Bridge module provides enterprise-grade SAML 2.0 authentication with support for multiple Identity Providers, just-in-time user provisioning, and advanced security features.') . '</p>';
+      $output .= '<h3>' . t('Features') . '</h3>';
+      $output .= '<ul>';
+      $output .= '<li>' . t('SAML 2.0 compliant Service Provider') . '</li>';
+      $output .= '<li>' . t('Multiple Identity Provider support') . '</li>';
+      $output .= '<li>' . t('Just-in-time (JIT) user provisioning') . '</li>';
+      $output .= '<li>' . t('Flexible attribute mapping') . '</li>';
+      $output .= '<li>' . t('Single Logout (SLO) support') . '</li>';
+      $output .= '<li>' . t('Advanced security with replay attack prevention') . '</li>';
+      $output .= '<li>' . t('Comprehensive audit logging') . '</li>';
+      $output .= '</ul>';
+      return $output;
+
+    case 'drupal_saml_bridge.admin_settings':
+      return '<p>' . t('Configure SAML authentication settings, manage Identity Providers, and set up attribute mapping.') . '</p>';
+  }
+}
+
+/**
+ * Implements hook_user_login().
+ */
+function drupal_saml_bridge_user_login(UserInterface $account) {
+  // Log SAML authentication events.
+  if (\Drupal::request()->getSession()->get('saml_authenticated')) {
+    \Drupal::logger('drupal_saml_bridge')->info('User @username logged in via SAML', [
+      '@username' => $account->getAccountName(),
+    ]);
+  }
+}
+
+/**
+ * Implements hook_user_logout().
+ */
+function drupal_saml_bridge_user_logout(UserInterface $account) {
+  // Handle SAML Single Logout if configured.
+  $session = \Drupal::request()->getSession();
+  if ($session->get('saml_authenticated') && $session->get('saml_session_index')) {
+    \Drupal::logger('drupal_saml_bridge')->info('Initiating SAML Single Logout for user @username', [
+      '@username' => $account->getAccountName(),
+    ]);
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function drupal_saml_bridge_theme() {
+  return [
+    'saml_login_block' => [
+      'variables' => [
+        'idp_list' => [],
+        'login_url' => NULL,
+      ],
+    ],
+    'saml_metadata' => [
+      'variables' => [
+        'metadata_xml' => '',
+      ],
+    ],
+  ];
+}

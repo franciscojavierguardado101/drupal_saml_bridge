@@ -1,0 +1,12 @@
+administer saml authentication:
+  title: 'Administer SAML authentication'
+  description: 'Configure SAML settings, manage Identity Providers, and set up attribute mapping.'
+  restrict access: true
+
+authenticate via saml:
+  title: 'Authenticate via SAML'
+  description: 'Allow users to authenticate using SAML Identity Providers.'
+
+view saml metadata:
+  title: 'View SAML metadata'
+  description: 'Access the Service Provider metadata endpoint.'

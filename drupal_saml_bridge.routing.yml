@@ -1,0 +1,84 @@
+drupal_saml_bridge.admin_settings:
+  path: '/admin/config/people/saml'
+  defaults:
+    _form: '\Drupal\drupal_saml_bridge\Form\SamlSettingsForm'
+    _title: 'SAML Configuration'
+  requirements:
+    _permission: 'administer saml authentication'
+
+drupal_saml_bridge.idp_list:
+  path: '/admin/config/people/saml/idp'
+  defaults:
+    _controller: '\Drupal\drupal_saml_bridge\Controller\IdpController::listIdps'
+    _title: 'Identity Providers'
+  requirements:
+    _permission: 'administer saml authentication'
+
+drupal_saml_bridge.idp_add:
+  path: '/admin/config/people/saml/idp/add'
+  defaults:
+    _form: '\Drupal\drupal_saml_bridge\Form\IdpConfigForm'
+    _title: 'Add Identity Provider'
+  requirements:
+    _permission: 'administer saml authentication'
+
+drupal_saml_bridge.idp_edit:
+  path: '/admin/config/people/saml/idp/{idp}/edit'
+  defaults:
+    _form: '\Drupal\drupal_saml_bridge\Form\IdpConfigForm'
+    _title: 'Edit Identity Provider'
+  requirements:
+    _permission: 'administer saml authentication'
+
+drupal_saml_bridge.idp_delete:
+  path: '/admin/config/people/saml/idp/{idp}/delete'
+  defaults:
+    _form: '\Drupal\drupal_saml_bridge\Form\IdpDeleteForm'
+    _title: 'Delete Identity Provider'
+  requirements:
+    _permission: 'administer saml authentication'
+
+drupal_saml_bridge.metadata:
+  path: '/saml/metadata'
+  defaults:
+    _controller: '\Drupal\drupal_saml_bridge\Controller\MetadataController::metadata'
+  requirements:
+    _access: 'TRUE'
+
+drupal_saml_bridge.login:
+  path: '/saml/login'
+  defaults:
+    _controller: '\Drupal\drupal_saml_bridge\Controller\SamlController::login'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+
+drupal_saml_bridge.acs:
+  path: '/saml/acs'
+  defaults:
+    _controller: '\Drupal\drupal_saml_bridge\Controller\SamlController::assertionConsumerService'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+
+drupal_saml_bridge.sls:
+  path: '/saml/sls'
+  defaults:
+    _controller: '\Drupal\drupal_saml_bridge\Controller\SamlController::singleLogoutService'
+  requirements:
+    _access: 'TRUE'
+
+drupal_saml_bridge.attribute_mapping:
+  path: '/admin/config/people/saml/attributes'
+  defaults:
+    _form: '\Drupal\drupal_saml_bridge\Form\AttributeMappingForm'
+    _title: 'Attribute Mapping'
+  requirements:
+    _permission: 'administer saml authentication'
+
+drupal_saml_bridge.test_connection:
+  path: '/admin/config/people/saml/idp/{idp}/test'
+  defaults:
+    _controller: '\Drupal\drupal_saml_bridge\Controller\IdpController::testConnection'
+    _title: 'Test IdP Connection'
+  requirements:
+    _permission: 'administer saml authentication'

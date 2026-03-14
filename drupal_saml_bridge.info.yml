@@ -1,0 +1,14 @@
+name: 'Drupal SAML Bridge'
+type: module
+description: 'Enterprise-grade SAML 2.0 authentication for Drupal 11 with multi-IdP support, JIT provisioning, and advanced security features.'
+package: Authentication
+core_version_requirement: ^11
+dependencies:
+  - drupal:user
+  - drupal:externalauth
+
+configure: drupal_saml_bridge.admin_settings
+
+# Module metadata
+version: '1.0.0-beta1'
+project: 'drupal_saml_bridge'
